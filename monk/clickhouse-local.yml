@@ -1,0 +1,37 @@
+namespace: clickhouse
+
+local:
+  defines: runnable
+  inherits: clickhouse/base
+  metadata:
+    name: ClickHouse local
+    description: Local-only ClickHouse flavor for Monk template verification. It publishes non-privileged host ports and is not intended for production use.
+    tags: analytics, database, olap, clickhouse, local
+    private: false
+  services:
+    http:
+      description: Local ClickHouse HTTP interface published on a non-privileged host port for external health checks.
+      container: clickhouse
+      port: <- $http-port
+      host-port: <- $http-host-port
+      protocol: tcp
+    native:
+      description: Local ClickHouse native TCP protocol published on a non-privileged host port for local clients.
+      container: clickhouse
+      port: <- $native-port
+      host-port: <- $native-host-port
+      protocol: tcp
+  variables:
+    http-host-port:
+      type: int
+      value: 18123
+      description: Local host port mapped to the ClickHouse HTTP interface.
+    native-host-port:
+      type: int
+      value: 19000
+      description: Local host port mapped to the ClickHouse native TCP protocol.
+    admin-password:
+      type: string
+      value: ""
+      env: CLICKHOUSE_PASSWORD
+      description: Local-only empty ClickHouse password for unattended verification on non-public host ports. Do not inherit this value in production; use `secret("clickhouse-password")` instead.
