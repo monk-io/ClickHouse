@@ -1,0 +1,7 @@
+REPO clickhouse
+
+LOAD monk/clickhouse.yml
+LOAD monk/clickhouse-stack.yml
+LOAD monk/clickhouse-local.yml
+
+ENTRY clickhouse/local

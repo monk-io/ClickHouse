@@ -1,0 +1,62 @@
+namespace: clickhouse
+
+base:
+  defines: runnable
+  metadata:
+    name: ClickHouse base
+    description: Base single-node ClickHouse server template using the public Docker Hub image with persistent data and log storage. Inherit this reusable component for production or local deployment flavors. Replicated or distributed topologies need an external coordination service such as a Monk ZooKeeper package.
+    tags: analytics, database, olap, clickhouse
+    private: true
+  containers:
+    clickhouse:
+      image: clickhouse/clickhouse-server
+      image-tag: <- $image-tag
+      paths:
+        - <- `${volume-path}/clickhouse/data:/var/lib/clickhouse`
+        - <- `${volume-path}/clickhouse/log:/var/log/clickhouse-server`
+  services:
+    http:
+      description: ClickHouse HTTP interface used for health checks, SQL over HTTP, and client integrations.
+      container: clickhouse
+      port: <- $http-port
+      protocol: tcp
+      publish: false
+    native:
+      description: ClickHouse native TCP protocol interface for native clients.
+      container: clickhouse
+      port: <- $native-port
+      protocol: tcp
+      publish: false
+  variables:
+    image-tag:
+      type: string
+      value: "24.8-alpine"
+      description: Public `clickhouse/clickhouse-server` image tag to run.
+    http-port:
+      type: int
+      value: 8123
+      description: Container port for the ClickHouse HTTP interface.
+    native-port:
+      type: int
+      value: 9000
+      description: Container port for the ClickHouse native TCP protocol.
+    default-database:
+      type: string
+      value: default
+      env: CLICKHOUSE_DB
+      description: Initial database name created by the ClickHouse container entrypoint.
+    admin-user:
+      type: string
+      value: default
+      env: CLICKHOUSE_USER
+      description: Initial ClickHouse user name created by the container entrypoint.
+    admin-password:
+      type: string
+      value: ""
+      env: CLICKHOUSE_PASSWORD
+      description: Sensitive ClickHouse user password. Production inheritors must read this with `secret("clickhouse-password")`; local-only inheritors may leave it empty only when no public service is exposed.
+    default-access-management:
+      type: string
+      value: "1"
+      env: CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT
+      description: Enables SQL-driven access management for the initial user.

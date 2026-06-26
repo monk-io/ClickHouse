@@ -1,0 +1,31 @@
+namespace: clickhouse
+
+stack:
+  defines: runnable
+  inherits: clickhouse/base
+  metadata:
+    name: ClickHouse stack
+    description: Production-oriented single-node ClickHouse stack with persistent storage and secret-backed credentials. No host ports are published by default.
+    tags: analytics, database, olap, clickhouse, production
+    private: false
+  permitted-secrets:
+    clickhouse-password: true
+  variables:
+    admin-password:
+      type: string
+      value: <- secret("clickhouse-password")
+      env: CLICKHOUSE_PASSWORD
+      description: Sensitive ClickHouse user password read from the `clickhouse-password` Monk secret. Set this secret when inheriting or deploying the production stack.
+  services:
+    http:
+      description: Private ClickHouse HTTP interface; expose only behind authenticated production networking when required.
+      container: clickhouse
+      port: <- $http-port
+      protocol: tcp
+      publish: false
+    native:
+      description: Private ClickHouse native TCP protocol interface for trusted clients.
+      container: clickhouse
+      port: <- $native-port
+      protocol: tcp
+      publish: false
