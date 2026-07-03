@@ -11,9 +11,16 @@ base:
     clickhouse:
       image: clickhouse/clickhouse-server
       image-tag: <- $image-tag
-      paths:
-        - <- `${volume-path}/clickhouse/data:/var/lib/clickhouse`
-        - <- `${volume-path}/clickhouse/log:/var/log/clickhouse-server`
+      mounted-volumes:
+        data:
+          path: /var/lib/clickhouse
+        logs:
+          path: /var/log/clickhouse-server
+  volumes:
+    data:
+      kind: local
+    logs:
+      kind: local
   services:
     http:
       description: ClickHouse HTTP interface used for health checks, SQL over HTTP, and client integrations.
